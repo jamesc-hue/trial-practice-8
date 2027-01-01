@@ -42,3 +42,5 @@
 {"serial":42,"t":1798836624,"event":"START","job":"J2","attempt":1,"stage":"plan-check","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3"},"nonce":"9b87df8eb791b7f1f3da92960fa11ce5"}
 {"serial":43,"t":1798836626,"event":"RUN","nonce":"9b87df8eb791b7f1f3da92960fa11ce5","run_id":53197776869}
 {"serial":44,"t":1798836638,"event":"RESULT","job":"J2","attempt":1,"stage":"plan-check","outcome":"PASS","reason":"OK","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3"},"run_id":53197776869}
+{"serial":45,"t":1798836650,"event":"ANSWER","id":"request-L1-A-012-86d692","who":"A","label":"J2/1/build","answer":"STARTED","why":"BUILD_AFTER_CHECK"}
+{"serial":46,"t":1798836650,"event":"START","job":"J2","attempt":1,"stage":"build","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3"},"nonce":"b6b9833cd99a1c90e9b65b8560b7e8fb"}
