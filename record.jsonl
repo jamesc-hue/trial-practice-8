@@ -37,3 +37,4 @@
 {"serial":37,"t":1798836598,"event":"ANSWER","id":"request-L1-A-010-561831","who":"A","label":"J2/1/plan","answer":"STARTED","why":"ACCEPTED_SO_NEXT_JOB"}
 {"serial":38,"t":1798836598,"event":"START","job":"J2","attempt":1,"stage":"plan","files":{},"nonce":"2a03a3f95e9172dd2946167528be3db8"}
 {"serial":39,"t":1798836600,"event":"RUN","nonce":"2a03a3f95e9172dd2946167528be3db8","run_id":53197719900}
+{"serial":40,"t":1798836612,"event":"RESULT","job":"J2","attempt":1,"stage":"plan","outcome":"PASS","reason":"OK","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3"},"run_id":53197719900}
