@@ -1,1 +1,1 @@
-{"v":1,"launch":"p1","list":"L8","serial":1,"ended":null,"answers":{},"jobs":{"J1":{"verdict":null,"steps":[]}}}
+{"v":1,"launch":"p1","list":"L8","serial":3,"ended":"STOPPED_BY_FILE","answers":{"request-L8-A-001-413e7a":{"label":"J1/1/plan","answer":"STOPPED_BY_FILE"}},"jobs":{"J1":{"verdict":null,"steps":[]}}}
