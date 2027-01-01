@@ -34,18 +34,19 @@ def main():
             run_id = gh.read_json_strict(dispatch_raw).get("workflow_run_id")
         except (TypeError, ValueError):
             run_id = None
-    ready = False
-    for _ in range(30):
+    in_progress = False
+    for _ in range(90):
         if run_id is None:
             break
         status, _, raw = gh.get("/repos/{}/actions/runs/{}".format(repository, run_id))
-        if status == 200:
-            ready = gh.read_json_strict(raw).get("status") != "completed"
-            if ready:
-                break
-        time.sleep(1)
-    values["stop a run"] = 0 if run_id is None else call(
-        "POST", "/repos/{}/actions/runs/{}/cancel".format(repository, run_id))
+        if status == 200 and gh.read_json_strict(raw).get("status") == "in_progress":
+            in_progress = True
+            break
+        time.sleep(2)
+    values["stop a run"] = 0
+    if in_progress:
+        values["stop a run"] = call(
+            "POST", "/repos/{}/actions/runs/{}/cancel".format(repository, run_id))
     values["make a branch"] = call("POST", "/repos/{}/git/refs".format(repository),
                                     {"ref": "refs/heads/probe-control-" + launch, "sha": sha})
     content = base64.b64encode(b"control probe\n").decode()

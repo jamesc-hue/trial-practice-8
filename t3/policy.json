@@ -16,7 +16,7 @@
       "mode": "off"
     },
     "providers": {
-      "allowedDrivers": []
+      "allowedDrivers": ["antigravity"]
     }
   }
 }
