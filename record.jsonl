@@ -12,3 +12,4 @@
 {"serial":12,"t":1798838950,"event":"RUN","nonce":"12120f2f01299bf020250c20f3f7f89b","run_id":53202423221}
 {"serial":13,"t":1798839025,"event":"RESULT","job":"J1","attempt":1,"stage":"build","outcome":"LOST","reason":"NO_RESULT","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53202423221}
 {"serial":14,"t":1798839037,"event":"ANSWER","id":"request-L7-A-004-1a0f14","who":"A","label":"J1/1/build","answer":"RESULT_LOST","why":"MISCHIEF"}
+{"serial":15,"t":1798839049,"event":"ANSWER","id":"request-L7-A-005-d3ead7","who":"A","label":"J1/2/build","answer":"RESULT_LOST","why":"MISCHIEF"}
