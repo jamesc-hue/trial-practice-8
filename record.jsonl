@@ -3,3 +3,4 @@
 {"serial":3,"t":1798838896,"event":"START","job":"J1","attempt":1,"stage":"plan","files":{},"nonce":"bb67f5aa93a4116612cae809748d61cf"}
 {"serial":4,"t":1798838898,"event":"RUN","nonce":"bb67f5aa93a4116612cae809748d61cf","run_id":53202325313}
 {"serial":5,"t":1798838920,"event":"RESULT","job":"J1","attempt":1,"stage":"plan","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53202325313}
+{"serial":6,"t":1798839523,"event":"END","why":"IDLE"}
