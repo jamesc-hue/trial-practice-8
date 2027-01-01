@@ -1,0 +1,9 @@
+{
+  "workflowsEnabled": true,
+  "telemetryTier": "off",
+  "agentFeedback": {
+    "mode": "off"
+  },
+  "enableProviderUpdateChecks": false,
+  "autoUpdateProviders": false
+}

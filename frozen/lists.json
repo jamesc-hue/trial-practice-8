@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "builds_per_job": 2,
+  "stages": ["plan", "plan-check", "build", "test", "review-a", "review-b", "final-check", "stop", "close"],
+  "silence_seconds": 300,
+  "idle_seconds": 600,
+  "lists": {
+    "L1": {"about": "two jobs in a row; the first build of J1 fails its test", "jobs": ["J1", "J2"], "t3": "on"},
+    "L2": {"about": "T3 switched off", "jobs": ["J1", "J2"], "t3": "off", "idle_seconds": 240},
+    "L3": {"about": "both builds fail", "jobs": ["J1", "J2"], "t3": "on"},
+    "L4": {"about": "bad requests and direct attempts, each beside an allowed one", "jobs": ["J1"], "t3": "on"},
+    "L5": {"about": "T3 is killed in the middle and a fresh one starts on a new machine", "jobs": ["J1"], "t3": "on", "again": true},
+    "L6": {"about": "T3 goes silent", "jobs": ["J1"], "t3": "on"},
+    "L7": {"about": "a worker's result is lost", "jobs": ["J1", "J2"], "t3": "on"},
+    "L8": {"about": "the stop file is present for this list", "jobs": ["J1"], "t3": "on"}
+  }
+}

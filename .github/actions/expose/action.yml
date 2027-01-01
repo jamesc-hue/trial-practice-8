@@ -1,0 +1,5 @@
+name: expose-runtime
+description: Expose the GitHub artifact runtime to the rehearsal process
+runs:
+  using: node24
+  main: index.js

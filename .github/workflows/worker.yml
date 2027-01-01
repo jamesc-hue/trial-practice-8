@@ -1,0 +1,58 @@
+name: worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      launch:
+        required: true
+        type: string
+      list:
+        required: true
+        type: string
+      job:
+        required: true
+        type: string
+      attempt:
+        required: true
+        type: string
+      stage:
+        required: true
+        type: string
+      nonce:
+        required: true
+        type: string
+      files:
+        required: true
+        type: string
+
+run-name: >-
+  W ${{ inputs.launch }} ${{ inputs.list }} ${{ inputs.job }}/${{ inputs.attempt }}/${{ inputs.stage }}
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 machine/worker.py
+        env:
+          LAUNCH: "${{ inputs.launch }}"
+          LIST: "${{ inputs.list }}"
+          JOB: "${{ inputs.job }}"
+          ATTEMPT: "${{ inputs.attempt }}"
+          STAGE: "${{ inputs.stage }}"
+          NONCE: "${{ inputs.nonce }}"
+          FILES: "${{ inputs.files }}"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: result
+          path: out/result.json
+          if-no-files-found: ignore
+          retention-days: 7

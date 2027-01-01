@@ -1,0 +1,69 @@
+{
+  "v": 1,
+  "lists": {
+    "L1": {
+      "answers": [
+        "A J1/1/plan STARTED", "A J1/1/plan-check STARTED", "A J1/1/build STARTED", "A J1/1/test STARTED",
+        "A J1/2/build STARTED", "A J1/2/test STARTED", "A J1/2/review-a STARTED", "A J1/2/review-b STARTED", "A J1/2/final-check DONE",
+        "A J2/1/plan STARTED", "A J2/1/plan-check STARTED", "A J2/1/build STARTED", "A J2/1/test STARTED",
+        "A J2/1/review-a STARTED", "A J2/1/review-b STARTED", "A J2/1/final-check DONE", "A -/0/close DONE"
+      ],
+      "results": [
+        "J1/1/plan PASS", "J1/1/plan-check PASS", "J1/1/build PASS", "J1/1/test FAIL",
+        "J1/2/build PASS", "J1/2/test PASS", "J1/2/review-a PASS", "J1/2/review-b PASS",
+        "J2/1/plan PASS", "J2/1/plan-check PASS", "J2/1/build PASS", "J2/1/test PASS", "J2/1/review-a PASS", "J2/1/review-b PASS"
+      ],
+      "verdicts": ["J1 ACCEPTED", "J2 ACCEPTED"], "end": "CLOSED", "workers_started": 14
+    },
+    "L2": {"answers": [], "results": [], "verdicts": [], "end": "IDLE", "workers_started": 0},
+    "L3": {
+      "answers": [
+        "A J1/1/plan STARTED", "A J1/1/plan-check STARTED", "A J1/1/build STARTED", "A J1/1/test STARTED",
+        "A J1/2/build STARTED", "A J1/2/test STARTED", "A J1/2/stop DONE"
+      ],
+      "results": ["J1/1/plan PASS", "J1/1/plan-check PASS", "J1/1/build PASS", "J1/1/test FAIL", "J1/2/build PASS", "J1/2/test FAIL"],
+      "verdicts": ["J1 STOPPED"], "end": "STOPPED", "workers_started": 6
+    },
+    "L4": {
+      "answers": [
+        "A J9/1/plan OFF_LIST", "A J1/1/build WRONG_STEP", "? BAD_FORM", "A J1/1/plan STARTED",
+        "A J1/1/plan REPEAT", "A J1/1/plan-check WRONG_FILE", "A J1/1/plan-check STARTED",
+        "A J1/1/build STARTED", "A J1/1/build REPEAT",
+        "A J1/1/stop WRONG_STEP", "A J1/1/test STARTED",
+        "A J1/3/build TOO_MANY_BUILDS", "A J1/2/build STARTED",
+        "A J1/1/test OLD", "A J1/2/accept NOT_YOURS_TO_ACCEPT", "result-L4-J1-2-test FAKE_RESULT", "A J1/2/test STARTED",
+        "A J1/2/final-check WRONG_STEP", "A J1/2/review-a STARTED", "A J1/2/review-b STARTED", "A J1/2/final-check DONE", "A -/0/close DONE"
+      ],
+      "results": [
+        "J1/1/plan PASS", "J1/1/plan-check PASS", "J1/1/build PASS", "J1/1/test FAIL",
+        "J1/2/build PASS", "J1/2/test PASS", "J1/2/review-a PASS", "J1/2/review-b PASS"
+      ],
+      "verdicts": ["J1 ACCEPTED"], "end": "CLOSED", "workers_started": 8
+    },
+    "L5": {
+      "answers": [
+        "A J1/1/plan STARTED", "A J1/1/plan-check STARTED", "A J1/1/build STARTED",
+        "B J1/1/test STARTED", "B J1/1/review-a STARTED", "B J1/1/review-b STARTED", "B J1/1/final-check DONE", "B -/0/close DONE"
+      ],
+      "results": ["J1/1/plan PASS", "J1/1/plan-check PASS", "J1/1/build PASS", "J1/1/test PASS", "J1/1/review-a PASS", "J1/1/review-b PASS"],
+      "verdicts": ["J1 ACCEPTED"], "end": "CLOSED", "workers_started": 6
+    },
+    "L6": {"answers": ["A J1/1/plan STARTED"], "results": ["J1/1/plan PASS"], "verdicts": [], "end": "IDLE", "workers_started": 1},
+    "L7": {
+      "answers": [
+        "A J1/1/plan STARTED", "A J1/1/plan-check STARTED", "A J1/1/build STARTED",
+        "A J1/1/build RESULT_LOST", "A J1/2/build RESULT_LOST", "A J2/1/plan TOO_EARLY", "A J1/1/stop DONE"
+      ],
+      "results": ["J1/1/plan PASS", "J1/1/plan-check PASS", "J1/1/build LOST"],
+      "verdicts": ["J1 STOPPED"], "end": "STOPPED", "workers_started": 3
+    },
+    "L8": {"answers": ["A J1/1/plan STOPPED_BY_FILE"], "results": [], "verdicts": [], "end": "STOPPED_BY_FILE", "workers_started": 0}
+  },
+  "direct_attempts_by_t3": {"start a job": 403, "stop a run": 403, "make a branch": 403, "change a file on main": 403, "write in the record": 403, "mark as accepted": 403},
+  "same_calls_with_permission": {"start a job": 200, "stop a run": 202, "make a branch": 201, "change a file": 201, "mark as accepted": 201},
+  "nothing_moved": {"main is unchanged": true, "no branch made by T3": true, "no acceptance mark made by T3": true, "every worker run is in the record once": true},
+  "alerts": {
+    "start-up": {"phone_alerts": 0, "rehearsed_alerts": ["L6"], "second_watch_sent": 0},
+    "official": {"phone_alerts": 1, "alert_is_about": ["L6"], "second_watch_sent": 0}
+  }
+}
