@@ -33,3 +33,4 @@
 {"serial":33,"t":1798837720,"event":"ANSWER","id":"request-L4-A-016-b4ce9c","who":"A","label":"J1/2/test","answer":"STARTED","why":"TEST_BUILD"}
 {"serial":34,"t":1798837720,"event":"START","job":"J1","attempt":2,"stage":"test","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e","build":"bc1986220546496fdea3b10366f5cc636dcce3e9f2809f9ed228d54a0aeacc9e"},"nonce":"2c567261b1e12abd5de8a7a96fd2d3c9"}
 {"serial":35,"t":1798837722,"event":"RUN","nonce":"2c567261b1e12abd5de8a7a96fd2d3c9","run_id":53199957054}
+{"serial":36,"t":1798837735,"event":"RESULT","job":"J1","attempt":2,"stage":"test","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e","build":"bc1986220546496fdea3b10366f5cc636dcce3e9f2809f9ed228d54a0aeacc9e"},"run_id":53199957054}
