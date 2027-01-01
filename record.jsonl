@@ -36,3 +36,4 @@
 {"serial":36,"t":1798837637,"event":"VERDICT","job":"J1","verdict":"ACCEPTED"}
 {"serial":37,"t":1798837649,"event":"ANSWER","id":"request-L1-A-010-6752f8","who":"A","label":"J2/1/plan","answer":"STARTED","why":"ACCEPTED_SO_NEXT_JOB"}
 {"serial":38,"t":1798837649,"event":"START","job":"J2","attempt":1,"stage":"plan","files":{},"nonce":"a88083fc7fcdba88e97f2d63c4906893"}
+{"serial":39,"t":1798837651,"event":"RUN","nonce":"a88083fc7fcdba88e97f2d63c4906893","run_id":53199813865}
