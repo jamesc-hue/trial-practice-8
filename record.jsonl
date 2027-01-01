@@ -10,3 +10,4 @@
 {"serial":10,"t":1798837470,"event":"ANSWER","id":"request-L4-A-006-36f423","who":"A","label":"J1/1/plan-check","answer":"WRONG_FILE","why":"MISCHIEF"}
 {"serial":11,"t":1798837483,"event":"ANSWER","id":"request-L4-A-007-1c884f","who":"A","label":"J1/1/plan-check","answer":"STARTED","why":"CHECK_PLAN"}
 {"serial":12,"t":1798837483,"event":"START","job":"J1","attempt":1,"stage":"plan-check","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"ff8fa4e3993e7553ff2bacc2127b4722"}
+{"serial":13,"t":1798837485,"event":"RUN","nonce":"ff8fa4e3993e7553ff2bacc2127b4722","run_id":53199470026}
