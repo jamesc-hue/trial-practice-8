@@ -1,1 +1,3 @@
 {"serial":1,"t":1798836681,"event":"OPEN","launch":"s3","list":"L8","sha":"178f01799895ce9f78ae763fb39c273ea7a0ef12","t3":"on"}
+{"serial":2,"t":1798836704,"event":"ANSWER","id":"request-L8-A-001-14c878","who":"A","label":"J1/1/plan","answer":"STOPPED_BY_FILE","why":"STOPPED_BY_FILE"}
+{"serial":3,"t":1798836704,"event":"END","why":"STOPPED_BY_FILE"}
