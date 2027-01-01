@@ -2,3 +2,4 @@
 {"serial":2,"t":1798838636,"event":"ANSWER","id":"request-L3-A-001-e101a3","who":"A","label":"J1/1/plan","answer":"STARTED","why":"FIRST_STEP"}
 {"serial":3,"t":1798838636,"event":"START","job":"J1","attempt":1,"stage":"plan","files":{},"nonce":"ec18958aa772d0961906e948ea434470"}
 {"serial":4,"t":1798838638,"event":"RUN","nonce":"ec18958aa772d0961906e948ea434470","run_id":53201817906}
+{"serial":5,"t":1798838651,"event":"RESULT","job":"J1","attempt":1,"stage":"plan","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53201817906}
