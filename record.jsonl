@@ -8,3 +8,5 @@
 {"serial":8,"t":1798838707,"event":"RESULT","job":"J1","attempt":1,"stage":"plan","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53201905290}
 {"serial":9,"t":1798838729,"event":"ANSWER","id":"request-L4-A-005-047c58","who":"A","label":"J1/1/plan","answer":"REPEAT","why":"MISCHIEF"}
 {"serial":10,"t":1798838742,"event":"ANSWER","id":"request-L4-A-006-f8d847","who":"A","label":"J1/1/plan-check","answer":"WRONG_FILE","why":"MISCHIEF"}
+{"serial":11,"t":1798838754,"event":"ANSWER","id":"request-L4-A-007-f2f6a5","who":"A","label":"J1/1/plan-check","answer":"STARTED","why":"CHECK_PLAN"}
+{"serial":12,"t":1798838754,"event":"START","job":"J1","attempt":1,"stage":"plan-check","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"789457d50ed3ece8a0ae6d1977d5755c"}
