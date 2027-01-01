@@ -97,7 +97,8 @@ def write_home(root, home, list_name, launch, who):
         server = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
         remote = server + "/" + os.environ.get("GITHUB_REPOSITORY", "").strip("/") + ".git"
     node = os.environ.get("NODE24") or shutil.which("node") or "node"
-    uploader = Path(os.environ.get("UPLOADER", "uploader")) / "dist" / "upload" / "index.js"
+    uploader = (Path(os.environ.get("UPLOADER", "uploader")) / "dist" /
+                "upload" / "index.js").resolve()
     config = {
         "home": str(home),
         "remote": remote,
@@ -189,7 +190,11 @@ def main():
         if version.returncode:
             raise RuntimeError("T3 version failed: " + output(version))
         notice("T3", f"T3 version {output(version)}; fingerprint checked: {VERSION_SHA}")
-    write_home(root, home, list_name, launch, who)
+    config = write_home(root, home, list_name, launch, who)
+    if not override:
+        poster = Path(config["poster"])
+        if not poster.is_file():
+            raise RuntimeError(f"poster file is missing: {poster}")
     if not override:
         policy_file = root / "t3" / "policy.json"
         policy = run_command(command_from(program, ["policy", "check", str(policy_file)]))
