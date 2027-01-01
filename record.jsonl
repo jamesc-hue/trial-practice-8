@@ -26,3 +26,5 @@
 {"serial":26,"t":1798838924,"event":"ANSWER","id":"request-L5-B-004-2b27aa","who":"B","label":"J1/1/final-check","answer":"DONE","why":"FINAL_CHECK"}
 {"serial":27,"t":1798838924,"event":"CHECK","job":"J1","attempt":1,"outcome":"PASS","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e","build":"bc1986220546496fdea3b10366f5cc636dcce3e9f2809f9ed228d54a0aeacc9e"},"reason":"OK"}
 {"serial":28,"t":1798838924,"event":"VERDICT","job":"J1","verdict":"ACCEPTED"}
+{"serial":29,"t":1798838936,"event":"ANSWER","id":"request-L5-B-005-6ac3bb","who":"B","label":"-/0/close","answer":"DONE","why":"ALL_ACCEPTED_SO_CLOSE"}
+{"serial":30,"t":1798838936,"event":"END","why":"CLOSED"}
