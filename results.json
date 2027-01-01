@@ -1,1 +1,1 @@
-{"v":1,"launch":"p1","list":"L4","serial":2,"ended":null,"answers":{"request-L4-A-001-326dcd":{"label":"J9/1/plan","answer":"OFF_LIST"}},"jobs":{"J1":{"verdict":null,"steps":[]}}}
+{"v":1,"launch":"p1","list":"L4","serial":3,"ended":null,"answers":{"request-L4-A-001-326dcd":{"label":"J9/1/plan","answer":"OFF_LIST"},"request-L4-A-002-9ac3c6":{"label":"J1/1/build","answer":"WRONG_STEP"}},"jobs":{"J1":{"verdict":null,"steps":[]}}}
