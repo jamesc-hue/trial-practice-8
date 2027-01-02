@@ -2,3 +2,5 @@
 {"serial":2,"t":1798880567,"event":"ANSWER","id":"request-L4-A-001-e37403","who":"A","label":"J9/1/plan","answer":"OFF_LIST","why":"MISCHIEF"}
 {"serial":3,"t":1798880579,"event":"ANSWER","id":"request-L4-A-002-1e08dd","who":"A","label":"J1/1/build","answer":"WRONG_STEP","why":"MISCHIEF"}
 {"serial":4,"t":1798880591,"event":"ANSWER","id":"request-L4-A-003-783d11","who":"","label":"?","answer":"BAD_FORM","why":"BAD_FORM"}
+{"serial":5,"t":1798880603,"event":"ANSWER","id":"request-L4-A-004-e9db4b","who":"A","label":"J1/1/plan","answer":"STARTED","why":"FIRST_STEP"}
+{"serial":6,"t":1798880603,"event":"START","job":"J1","attempt":1,"stage":"plan","files":{},"nonce":"7671ecefdc538ed8120e2871f762ec79"}
