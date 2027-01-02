@@ -13,3 +13,4 @@
 {"serial":13,"t":1798881179,"event":"RESULT","job":"J1","attempt":1,"stage":"build","outcome":"LOST","reason":"NO_RESULT","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53276719581}
 {"serial":14,"t":1798881191,"event":"ANSWER","id":"request-L7-A-004-12edb9","who":"A","label":"J1/1/build","answer":"RESULT_LOST","why":"MISCHIEF"}
 {"serial":15,"t":1798881203,"event":"ANSWER","id":"request-L7-A-005-23a670","who":"A","label":"J1/2/build","answer":"RESULT_LOST","why":"MISCHIEF"}
+{"serial":16,"t":1798881215,"event":"ANSWER","id":"request-L7-A-006-2efbb8","who":"A","label":"J2/1/plan","answer":"TOO_EARLY","why":"MISCHIEF"}
