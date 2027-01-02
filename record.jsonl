@@ -11,3 +11,4 @@
 {"serial":11,"t":1798882914,"event":"START","job":"J1","attempt":1,"stage":"build","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"3f74250a26d999c1361e130534b84368"}
 {"serial":12,"t":1798882917,"event":"RUN","nonce":"3f74250a26d999c1361e130534b84368","run_id":53279871143}
 {"serial":13,"t":1798883004,"event":"RESULT","job":"J1","attempt":1,"stage":"build","outcome":"LOST","reason":"NO_RESULT","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53279871143}
+{"serial":14,"t":1798883016,"event":"ANSWER","id":"request-L7-A-004-ab5470","who":"A","label":"J1/1/build","answer":"RESULT_LOST","why":"MISCHIEF"}
