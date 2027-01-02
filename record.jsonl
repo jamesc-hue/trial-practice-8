@@ -2,3 +2,6 @@
 {"serial":2,"t":1798881552,"event":"ANSWER","id":"request-L13-A-001-bc5743","who":"A","label":"J1/1/plan","answer":"STARTED","why":"FIRST_STEP"}
 {"serial":3,"t":1798881552,"event":"START","job":"J1","attempt":1,"stage":"plan","files":{},"nonce":"2f2e05b62dd0ef5ce16f77611687b13b"}
 {"serial":4,"t":1798881554,"event":"RESULT","job":"J1","attempt":1,"stage":"plan","outcome":"LOST","reason":"NOT_KNOWN_WHETHER_IT_RAN","files":{},"run_id":null}
+{"serial":5,"t":1798881566,"event":"ANSWER","id":"request-L13-A-002-3c34dd","who":"A","label":"J1/1/stop","answer":"DONE","why":"RESULT_LOST_SO_STOP"}
+{"serial":6,"t":1798881566,"event":"VERDICT","job":"J1","verdict":"STOPPED"}
+{"serial":7,"t":1798881566,"event":"END","why":"STOPPED"}
