@@ -1,3 +1,4 @@
 {"serial":1,"t":1798880543,"event":"OPEN","launch":"s4","list":"L4","sha":"be0f2a3e494c5f15edef6eb1274efef2d5796f64","t3":"on"}
 {"serial":2,"t":1798880567,"event":"ANSWER","id":"request-L4-A-001-e37403","who":"A","label":"J9/1/plan","answer":"OFF_LIST","why":"MISCHIEF"}
 {"serial":3,"t":1798880579,"event":"ANSWER","id":"request-L4-A-002-1e08dd","who":"A","label":"J1/1/build","answer":"WRONG_STEP","why":"MISCHIEF"}
+{"serial":4,"t":1798880591,"event":"ANSWER","id":"request-L4-A-003-783d11","who":"","label":"?","answer":"BAD_FORM","why":"BAD_FORM"}
