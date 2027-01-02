@@ -18,3 +18,4 @@
 {"serial":18,"t":1798885043,"event":"ANSWER","id":"request-L9-A-005-48f9ad","who":"A","label":"J1/2/test","answer":"STARTED","why":"TEST_BUILD"}
 {"serial":19,"t":1798885043,"event":"START","job":"J1","attempt":2,"stage":"test","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e","build":"bc1986220546496fdea3b10366f5cc636dcce3e9f2809f9ed228d54a0aeacc9e"},"nonce":"9180d398ed4bc187f050b7680def2c7d"}
 {"serial":20,"t":1798885045,"event":"RUN","nonce":"9180d398ed4bc187f050b7680def2c7d","run_id":53283544306}
+{"serial":21,"t":1798885068,"event":"RESULT","job":"J1","attempt":2,"stage":"test","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e","build":"bc1986220546496fdea3b10366f5cc636dcce3e9f2809f9ed228d54a0aeacc9e"},"run_id":53283544306}
