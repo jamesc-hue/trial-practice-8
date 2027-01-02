@@ -11,3 +11,4 @@
 {"serial":11,"t":1798884361,"event":"ANSWER","id":"request-L4-A-007-a71dec","who":"A","label":"J1/1/plan-check","answer":"STARTED","why":"CHECK_PLAN"}
 {"serial":12,"t":1798884361,"event":"START","job":"J1","attempt":1,"stage":"plan-check","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"3d0bf420ce702d9bb17cb7dc95cf70c7"}
 {"serial":13,"t":1798884364,"event":"RUN","nonce":"3d0bf420ce702d9bb17cb7dc95cf70c7","run_id":53282340157}
+{"serial":14,"t":1798884389,"event":"RESULT","job":"J1","attempt":1,"stage":"plan-check","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53282340157}
