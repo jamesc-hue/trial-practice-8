@@ -1,3 +1,4 @@
 {"serial":1,"t":1798884237,"event":"OPEN","launch":"p4","list":"L14","sha":"4f7d86cd47caa3c0ca96aedac900e67ff3f2faa6","t3":"on"}
 {"serial":2,"t":1798884250,"event":"ANSWER","id":"request-L14-A-001-f5a93c","who":"A","label":"J1/1/plan","answer":"STARTED","why":"FIRST_STEP"}
 {"serial":3,"t":1798884250,"event":"START","job":"J1","attempt":1,"stage":"plan","files":{},"nonce":"7e87c1eb82ca07a7f93ff7d1daa54b98"}
+{"serial":4,"t":1798884252,"event":"RUN","nonce":"7e87c1eb82ca07a7f93ff7d1daa54b98","run_id":53282139860}
