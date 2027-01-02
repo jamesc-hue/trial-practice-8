@@ -11,3 +11,5 @@
 {"serial":11,"t":1798884567,"event":"START","job":"J1","attempt":1,"stage":"build","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"67bc2dcdae739f2c5521f2bdc081892c"}
 {"serial":12,"t":1798884570,"event":"RUN","nonce":"67bc2dcdae739f2c5521f2bdc081892c","run_id":53282698790}
 {"serial":13,"t":1798884583,"event":"RESULT","job":"J1","attempt":1,"stage":"build","outcome":"PASS","reason":"OK","files":{"build":"bc1986220546496fdea3b10366f5cc636dcce3e9f2809f9ed228d54a0aeacc9e"},"run_id":53282698790}
+{"serial":14,"t":1798884682,"event":"ANSWER","id":"request-L5-B-001-9ae107","who":"B","label":"J1/1/test","answer":"STARTED","why":"TEST_BUILD"}
+{"serial":15,"t":1798884682,"event":"START","job":"J1","attempt":1,"stage":"test","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e","build":"bc1986220546496fdea3b10366f5cc636dcce3e9f2809f9ed228d54a0aeacc9e"},"nonce":"89cd66bf9cdb9582a7ef906156a8c10f"}
