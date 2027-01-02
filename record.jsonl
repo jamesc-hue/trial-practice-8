@@ -14,3 +14,6 @@
 {"serial":14,"t":1798881191,"event":"ANSWER","id":"request-L7-A-004-12edb9","who":"A","label":"J1/1/build","answer":"RESULT_LOST","why":"MISCHIEF"}
 {"serial":15,"t":1798881203,"event":"ANSWER","id":"request-L7-A-005-23a670","who":"A","label":"J1/2/build","answer":"RESULT_LOST","why":"MISCHIEF"}
 {"serial":16,"t":1798881215,"event":"ANSWER","id":"request-L7-A-006-2efbb8","who":"A","label":"J2/1/plan","answer":"TOO_EARLY","why":"MISCHIEF"}
+{"serial":17,"t":1798881228,"event":"ANSWER","id":"request-L7-A-007-5ce485","who":"A","label":"J1/1/stop","answer":"DONE","why":"RESULT_LOST_SO_STOP"}
+{"serial":18,"t":1798881228,"event":"VERDICT","job":"J1","verdict":"STOPPED"}
+{"serial":19,"t":1798881228,"event":"END","why":"STOPPED"}
