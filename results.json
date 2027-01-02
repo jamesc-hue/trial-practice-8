@@ -1,1 +1,1 @@
-{"v":1,"launch":"s4","list":"L12","serial":1,"ended":null,"answers":{},"jobs":{"J1":{"verdict":null,"steps":[]}}}
+{"v":1,"launch":"s4","list":"L12","serial":3,"ended":null,"answers":{"request-L12-A-001-45f085":{"label":"J1/1/plan","answer":"STARTED"}},"jobs":{"J1":{"verdict":null,"steps":[{"attempt":1,"stage":"plan","state":"running","outcome":null,"reason":"","files":{}}]}}}
