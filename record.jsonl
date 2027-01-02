@@ -18,3 +18,4 @@
 {"serial":18,"t":1798884384,"event":"ANSWER","id":"request-L3-A-005-97684b","who":"A","label":"J1/2/build","answer":"STARTED","why":"TEST_FAILED_SO_REBUILD"}
 {"serial":19,"t":1798884384,"event":"START","job":"J1","attempt":2,"stage":"build","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"8cb4057358db19db84831d651c3a26ec"}
 {"serial":20,"t":1798884386,"event":"RUN","nonce":"8cb4057358db19db84831d651c3a26ec","run_id":53282378529}
+{"serial":21,"t":1798884398,"event":"RESULT","job":"J1","attempt":2,"stage":"build","outcome":"PASS","reason":"OK","files":{"build":"c88abdb14ea6ac4f86baf933d6b5605561108b72c4db9278606a07ef4b642698"},"run_id":53282378529}
