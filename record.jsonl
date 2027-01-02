@@ -11,3 +11,4 @@
 {"serial":11,"t":1798883317,"event":"START","job":"J1","attempt":1,"stage":"build","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"73f72d568c161aa90a4b048d6b6e815f"}
 {"serial":12,"t":1798883319,"event":"RUN","nonce":"73f72d568c161aa90a4b048d6b6e815f","run_id":53280556717}
 {"serial":13,"t":1798883342,"event":"RESULT","job":"J1","attempt":1,"stage":"build","outcome":"PASS","reason":"OK","files":{"build":"bc1986220546496fdea3b10366f5cc636dcce3e9f2809f9ed228d54a0aeacc9e"},"run_id":53280556717}
+{"serial":14,"t":1798883951,"event":"END","why":"IDLE"}
