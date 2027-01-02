@@ -15,3 +15,4 @@
 {"serial":15,"t":1798882547,"event":"ANSWER","id":"request-L4-A-008-5b3b9b","who":"A","label":"J1/1/build","answer":"STARTED","why":"BUILD_AFTER_CHECK"}
 {"serial":16,"t":1798882547,"event":"START","job":"J1","attempt":1,"stage":"build","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"aa50c57e867079c494faad53f7d01ef8"}
 {"serial":17,"t":1798882549,"event":"RUN","nonce":"aa50c57e867079c494faad53f7d01ef8","run_id":53279247647}
+{"serial":18,"t":1798882562,"event":"ANSWER","id":"request-L4-A-009-f91e45","who":"A","label":"J1/1/build","answer":"REPEAT","why":"BUILD_AFTER_CHECK"}
