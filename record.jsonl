@@ -1,1 +1,2 @@
 {"serial":1,"t":1798884233,"event":"OPEN","launch":"p4","list":"L4","sha":"4f7d86cd47caa3c0ca96aedac900e67ff3f2faa6","t3":"on"}
+{"serial":2,"t":1798884257,"event":"ANSWER","id":"request-L4-A-001-cf7d18","who":"A","label":"J9/1/plan","answer":"OFF_LIST","why":"MISCHIEF"}
