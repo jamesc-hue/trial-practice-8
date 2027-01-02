@@ -52,3 +52,4 @@
 {"serial":52,"t":1798880969,"event":"RESULT","job":"J2","attempt":1,"stage":"test","outcome":"PASS","reason":"OK","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3","build":"bac4819cfb92500ca57ffa07c9cf67e478611006f1c870036c6fb44a396818ee"},"run_id":53276438063}
 {"serial":53,"t":1798880981,"event":"ANSWER","id":"request-L1-A-014-557e14","who":"A","label":"J2/1/review-a","answer":"STARTED","why":"REVIEW_A"}
 {"serial":54,"t":1798880981,"event":"START","job":"J2","attempt":1,"stage":"review-a","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3","build":"bac4819cfb92500ca57ffa07c9cf67e478611006f1c870036c6fb44a396818ee"},"nonce":"6a09432defec549cb3170121503208cc"}
+{"serial":55,"t":1798880983,"event":"RUN","nonce":"6a09432defec549cb3170121503208cc","run_id":53276501153}
