@@ -6,3 +6,4 @@
 {"serial":6,"t":1798882445,"event":"START","job":"J1","attempt":1,"stage":"plan","files":{},"nonce":"2b2143dfc277c786b9975178dd8e2b9c"}
 {"serial":7,"t":1798882448,"event":"RUN","nonce":"2b2143dfc277c786b9975178dd8e2b9c","run_id":53279065930}
 {"serial":8,"t":1798882461,"event":"RESULT","job":"J1","attempt":1,"stage":"plan","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53279065930}
+{"serial":9,"t":1798882474,"event":"ANSWER","id":"request-L4-A-005-b5ce19","who":"A","label":"J1/1/plan","answer":"REPEAT","why":"MISCHIEF"}
