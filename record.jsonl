@@ -49,3 +49,4 @@
 {"serial":49,"t":1798884634,"event":"ANSWER","id":"request-L1-A-013-0b83c5","who":"A","label":"J2/1/test","answer":"STARTED","why":"TEST_BUILD"}
 {"serial":50,"t":1798884634,"event":"START","job":"J2","attempt":1,"stage":"test","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3","build":"bac4819cfb92500ca57ffa07c9cf67e478611006f1c870036c6fb44a396818ee"},"nonce":"9e3899f2c1a4cbb6bc7b1b6901d4e658"}
 {"serial":51,"t":1798884636,"event":"RUN","nonce":"9e3899f2c1a4cbb6bc7b1b6901d4e658","run_id":53282823120}
+{"serial":52,"t":1798884650,"event":"RESULT","job":"J2","attempt":1,"stage":"test","outcome":"PASS","reason":"OK","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3","build":"bac4819cfb92500ca57ffa07c9cf67e478611006f1c870036c6fb44a396818ee"},"run_id":53282823120}
