@@ -40,3 +40,4 @@
 {"serial":40,"t":1798880863,"event":"RESULT","job":"J2","attempt":1,"stage":"plan","outcome":"PASS","reason":"OK","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3"},"run_id":53276274476}
 {"serial":41,"t":1798880876,"event":"ANSWER","id":"request-L1-A-011-55d71e","who":"A","label":"J2/1/plan-check","answer":"STARTED","why":"CHECK_PLAN"}
 {"serial":42,"t":1798880876,"event":"START","job":"J2","attempt":1,"stage":"plan-check","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3"},"nonce":"3435ffb5532f8230ecbb9d303fe9302b"}
+{"serial":43,"t":1798880879,"event":"RUN","nonce":"3435ffb5532f8230ecbb9d303fe9302b","run_id":53276322997}
