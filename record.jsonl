@@ -1,1 +1,3 @@
 {"serial":1,"t":1798884483,"event":"OPEN","launch":"p4","list":"L5","sha":"4f7d86cd47caa3c0ca96aedac900e67ff3f2faa6","t3":"on"}
+{"serial":2,"t":1798884508,"event":"ANSWER","id":"request-L5-A-001-981dfa","who":"A","label":"J1/1/plan","answer":"STARTED","why":"FIRST_STEP"}
+{"serial":3,"t":1798884508,"event":"START","job":"J1","attempt":1,"stage":"plan","files":{},"nonce":"a147ff0e72d66db0a6549978844d24b7"}
