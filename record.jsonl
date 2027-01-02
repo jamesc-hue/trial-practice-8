@@ -15,3 +15,5 @@
 {"serial":15,"t":1798880654,"event":"START","job":"J1","attempt":1,"stage":"test","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e","build":"c88abdb14ea6ac4f86baf933d6b5605561108b72c4db9278606a07ef4b642698"},"nonce":"8f8f5c5fd0cbd4db51730039bcc2fa25"}
 {"serial":16,"t":1798880656,"event":"RUN","nonce":"8f8f5c5fd0cbd4db51730039bcc2fa25","run_id":53275931953}
 {"serial":17,"t":1798880681,"event":"RESULT","job":"J1","attempt":1,"stage":"test","outcome":"FAIL","reason":"TEST_FAILED","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e","build":"c88abdb14ea6ac4f86baf933d6b5605561108b72c4db9278606a07ef4b642698"},"run_id":53275931953}
+{"serial":18,"t":1798880693,"event":"ANSWER","id":"request-L3-A-005-6b3652","who":"A","label":"J1/2/build","answer":"STARTED","why":"TEST_FAILED_SO_REBUILD"}
+{"serial":19,"t":1798880693,"event":"START","job":"J1","attempt":2,"stage":"build","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"03e79e0ee5ad3bfffe89a3b5cf4adea9"}
