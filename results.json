@@ -1,1 +1,1 @@
-{"v":1,"launch":"p4","list":"L12","serial":3,"ended":null,"answers":{"request-L12-A-001-67c74c":{"label":"J1/1/plan","answer":"STARTED"}},"jobs":{"J1":{"verdict":null,"steps":[{"attempt":1,"stage":"plan","state":"running","outcome":null,"reason":"","files":{}}]}}}
+{"v":1,"launch":"p4","list":"L12","serial":4,"ended":null,"answers":{"request-L12-A-001-67c74c":{"label":"J1/1/plan","answer":"STARTED"}},"jobs":{"J1":{"verdict":null,"steps":[{"attempt":1,"stage":"plan","state":"running","outcome":null,"reason":"","files":{}}]}}}
