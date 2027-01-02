@@ -58,3 +58,6 @@
 {"serial":58,"t":1798884699,"event":"START","job":"J2","attempt":1,"stage":"review-b","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3","build":"bac4819cfb92500ca57ffa07c9cf67e478611006f1c870036c6fb44a396818ee"},"nonce":"4e3df8e8a504eb81832a1b8bdc89c17b"}
 {"serial":59,"t":1798884702,"event":"RUN","nonce":"4e3df8e8a504eb81832a1b8bdc89c17b","run_id":53282943769}
 {"serial":60,"t":1798884715,"event":"RESULT","job":"J2","attempt":1,"stage":"review-b","outcome":"PASS","reason":"OK","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3","build":"bac4819cfb92500ca57ffa07c9cf67e478611006f1c870036c6fb44a396818ee"},"run_id":53282943769}
+{"serial":61,"t":1798884727,"event":"ANSWER","id":"request-L1-A-016-319c23","who":"A","label":"J2/1/final-check","answer":"DONE","why":"FINAL_CHECK"}
+{"serial":62,"t":1798884727,"event":"CHECK","job":"J2","attempt":1,"outcome":"PASS","files":{"plan":"5fb666202677e9baf7f432395db406d6475e0e817124fbdf5c76e7fe9d9aa0e3","build":"bac4819cfb92500ca57ffa07c9cf67e478611006f1c870036c6fb44a396818ee"},"reason":"OK"}
+{"serial":63,"t":1798884727,"event":"VERDICT","job":"J2","verdict":"ACCEPTED"}
