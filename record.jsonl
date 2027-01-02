@@ -3,3 +3,5 @@
 {"serial":3,"t":1798881200,"event":"START","job":"J1","attempt":1,"stage":"plan","files":{},"nonce":"cbc9e3053a1f80561c808dd1ecb7e5a7"}
 {"serial":4,"t":1798881202,"event":"RUN","nonce":"cbc9e3053a1f80561c808dd1ecb7e5a7","run_id":53276896769}
 {"serial":5,"t":1798881214,"event":"RESULT","job":"J1","attempt":1,"stage":"plan","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53276896769}
+{"serial":6,"t":1798881237,"event":"ANSWER","id":"request-L9-A-002-7edfd4","who":"A","label":"J1/1/plan-check","answer":"STARTED","why":"CHECK_PLAN"}
+{"serial":7,"t":1798881237,"event":"START","job":"J1","attempt":1,"stage":"plan-check","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"75a541c040f3a49ec82b8e884f3929fa"}
