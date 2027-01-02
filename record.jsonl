@@ -5,3 +5,4 @@
 {"serial":5,"t":1798881351,"event":"RESULT","job":"J1","attempt":1,"stage":"plan","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53277121370}
 {"serial":6,"t":1798881363,"event":"ANSWER","id":"request-L11-A-002-e8a6a9","who":"A","label":"J1/1/plan-check","answer":"STARTED","why":"CHECK_PLAN"}
 {"serial":7,"t":1798881363,"event":"START","job":"J1","attempt":1,"stage":"plan-check","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"2f0c3090381938c0c8d87cad3fd2237d"}
+{"serial":8,"t":1798881366,"event":"RUN","nonce":"2f0c3090381938c0c8d87cad3fd2237d","run_id":53277189002}
