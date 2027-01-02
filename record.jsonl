@@ -9,3 +9,4 @@
 {"serial":9,"t":1798884554,"event":"RESULT","job":"J1","attempt":1,"stage":"plan-check","outcome":"PASS","reason":"OK","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"run_id":53282648382}
 {"serial":10,"t":1798884567,"event":"ANSWER","id":"request-L5-A-003-5b416d","who":"A","label":"J1/1/build","answer":"STARTED","why":"BUILD_AFTER_CHECK"}
 {"serial":11,"t":1798884567,"event":"START","job":"J1","attempt":1,"stage":"build","files":{"plan":"b872bbac828aae97d4b82c3e16b5e3bd9ac5666177ffbd1d478470d250536d6e"},"nonce":"67bc2dcdae739f2c5521f2bdc081892c"}
+{"serial":12,"t":1798884570,"event":"RUN","nonce":"67bc2dcdae739f2c5521f2bdc081892c","run_id":53282698790}
