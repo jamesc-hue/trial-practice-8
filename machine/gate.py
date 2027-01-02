@@ -14,7 +14,8 @@ import gh
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FROZEN = ROOT / "frozen"
+FROZEN = ROOT / "frozen-2"
+STEPS = gh.read_json_strict((ROOT / "machine" / "steps.json").read_bytes())
 REQUEST_KEYS = {"v", "launch", "list", "who", "job", "attempt", "stage", "files", "why"}
 RESULT_KEYS = {"v", "launch", "list", "job", "attempt", "stage", "nonce", "outcome", "reason", "output"}
 
@@ -70,6 +71,7 @@ class Store:
         self._run(["remote", "add", "origin", gh._remote()])
         self.record_path = self.repo / "record.jsonl"
         self.results_path = self.repo / "results.json"
+        self.alive_path = self.repo / "alive.json"
         self.results = {
             "v": 1, "launch": launch, "list": list_name, "serial": 0, "ended": None,
             "answers": {}, "jobs": {},
@@ -142,6 +144,38 @@ class Store:
         pushed = self._run(["push", "origin", "HEAD:refs/heads/" + branch])
         if pushed.returncode:
             raise GateError("record push rejected")
+
+    def beat(self):
+        previous = self.alive_path.read_bytes() if self.alive_path.exists() else None
+        made = None
+        try:
+            base = self._run(["rev-parse", "HEAD"]).stdout.strip()
+            self.alive_path.write_text(json.dumps({"t": int(time.time())},
+                                                  separators=(",", ":")),
+                                      encoding="utf-8", newline="\n")
+            self._run(["add", "alive.json"])
+            self._run(["commit", "-m", "gate alive"])
+            made = self._run(["rev-parse", "HEAD"]).stdout.strip()
+            branch = "record/{}/{}".format(self.launch, self.list_name)
+            self._run(["push", "origin", "HEAD:refs/heads/" + branch])
+        except Exception:
+            if made:
+                branch = "record/{}/{}".format(self.launch, self.list_name)
+                try:
+                    remote = gh.git(["ls-remote", gh._remote(), "refs/heads/" + branch], Path.cwd())
+                except Exception:
+                    remote = None
+                if remote is not None and remote.returncode == 0 and remote.stdout.split()[:1] == [made]:
+                    return True
+            try:
+                self._run(["reset", "--hard", base])
+            except Exception:
+                if previous is None:
+                    self.alive_path.unlink(missing_ok=True)
+                else:
+                    self.alive_path.write_bytes(previous)
+            return False
+        return True
 
     def put_file(self, file_id, text):
         folder = self.repo / "files"
@@ -290,29 +324,48 @@ def expected_files(store, request):
     return expected
 
 
-def failed_retry_allowed(data, builds):
-    if data["lost"]:
-        return False
-    for stage in ("test", "review-a", "review-b"):
-        if any(event["outcome"] == "FAIL" and event["attempt"] == data["present"]
-               for event in events_for(data, data["present"], stage)):
-            return data["present"] < builds
-    if any(event["outcome"] == "FAIL" and event["attempt"] == data["present"]
-           for event in data["checks"]):
-        return data["present"] < builds
-    return False
+def step_running(data):
+    finished = {(event["attempt"], event["stage"]) for event in data["results"]}
+    finished.update((event["attempt"], event["stage"]) for event in data["checks"])
+    return any((event["attempt"], event["stage"]) not in finished for event in data["starts"])
 
 
-def terminal_stop_allowed(data, builds):
+def latest_outcome(data, attempt, stage):
+    events = events_for(data, attempt, stage)
+    if stage == "final-check":
+        events = [event for event in data["checks"] if event["attempt"] == attempt]
+    return events[-1].get("outcome") if events else None
+
+
+def highest_attempt(data):
+    attempts = [event["attempt"] for event in data["starts"] + data["results"] + data["checks"]]
+    return max(attempts, default=1)
+
+
+def next_step(data, builds):
     if data["lost"]:
-        return True
-    if any(event["outcome"] == "FAIL" for event in events_for(data, 1, "plan-check")):
-        return True
-    for stage in ("test", "review-a", "review-b"):
-        if any(event["outcome"] == "FAIL" and event["attempt"] >= builds for event in data["results"]
-               if event["stage"] == stage):
-            return True
-    return any(event["outcome"] == "FAIL" and event["attempt"] >= builds for event in data["checks"])
+        return highest_attempt(data), STEPS["lost"]["to"]
+    if step_running(data):
+        return None
+    attempt = 1
+    stage = STEPS["first"]["stage"]
+    while True:
+        current = latest_outcome(data, attempt, stage)
+        if current is None:
+            return attempt, stage
+        decision = STEPS["after"].get(stage, {}).get(current)
+        if decision is None:
+            return None
+        target = decision["to"]
+        if target == "rebuild":
+            if attempt >= builds:
+                return attempt, STEPS["builds_used"]["to"]
+            attempt += 1
+            stage = "build"
+            continue
+        if target == "stop":
+            return highest_attempt(data), target
+        stage = target
 
 
 def final_accepted(store, request):
@@ -369,35 +422,14 @@ def permit(store, request, config):
         if store.results["jobs"].get(earlier, {}).get("verdict") != "ACCEPTED":
             return "TOO_EARLY"
     if stage == "stop":
-        if request["attempt"] != (data["present"] if data else 0) or not terminal_stop_allowed(data, builds):
+        if data is None or next_step(data, builds) != (request["attempt"], stage):
             return "WRONG_STEP"
     elif stage == "close":
         if job != "-" or request["attempt"] != 0 or any(value.get("verdict") != "ACCEPTED"
                                                          for value in store.results["jobs"].values()):
             return "WRONG_STEP"
-    elif stage == "plan":
-        if request["attempt"] != 1 or data["starts"]:
-            return "WRONG_STEP"
-    elif stage == "plan-check":
-        if request["attempt"] != 1 or not events_for(data, 1, "plan"):
-            return "WRONG_STEP"
-    elif stage == "build":
-        if request["attempt"] == 1:
-            if not any(event["outcome"] == "PASS" for event in events_for(data, 1, "plan-check")):
-                return "WRONG_STEP"
-        elif request["attempt"] != data["present"] + 1 or not failed_retry_allowed(data, builds):
-            return "WRONG_STEP"
-    elif stage == "test":
-        if not any(event["outcome"] == "PASS" for event in events_for(data, request["attempt"], "build")):
-            return "WRONG_STEP"
-    elif stage in ("review-a", "review-b"):
-        if not any(event["outcome"] == "PASS" for event in events_for(data, request["attempt"], "test")):
-            return "WRONG_STEP"
-    elif stage == "final-check":
-        if not all(any(event["outcome"] in ("PASS", "FAIL")
-                       for event in events_for(data, request["attempt"], current))
-                   for current in ("review-a", "review-b")):
-            return "WRONG_STEP"
+    elif data is None or next_step(data, builds) != (request["attempt"], stage):
+        return "WRONG_STEP"
     if request["files"] != expected_files(store, request):
         return "WRONG_FILE"
     return "OK"
@@ -405,14 +437,34 @@ def permit(store, request, config):
 
 def dispatch(values):
     body = {"ref": "main", "inputs": {key: str(value) for key, value in values.items()}}
-    status, _, raw = gh.api("POST", path("/actions/workflows/worker.yml/dispatches"), body)
+    try:
+        status, _, raw = gh.api("POST", path("/actions/workflows/worker.yml/dispatches"), body)
+    except Exception as error:
+        raise GateError("NOT_KNOWN_WHETHER_IT_RAN") from error
+    if isinstance(status, int) and 400 <= status <= 499:
+        raise GateError("DISPATCH_REFUSED")
     if status != 200 or not raw:
-        raise GateError("DISPATCH_FAILED")
-    value = gh.read_json_strict(raw)
+        raise GateError("NOT_KNOWN_WHETHER_IT_RAN")
+    try:
+        value = gh.read_json_strict(raw)
+    except Exception as error:
+        raise GateError("NOT_KNOWN_WHETHER_IT_RAN") from error
     run_id = value.get("workflow_run_id") if isinstance(value, dict) else None
-    if run_id is None:
-        raise GateError("DISPATCH_NO_RUN")
+    if run_id is None or run_id == "":
+        raise GateError("NOT_KNOWN_WHETHER_IT_RAN")
     return run_id
+
+
+def practice_lose_reply(config, request, label, values):
+    run_id = dispatch(values)
+    if config["lists"][request["list"]].get("lose_reply_to") == label:
+        raise GateError("NOT_KNOWN_WHETHER_IT_RAN")
+    return run_id
+
+
+def practice_gate_death(config, request, label):
+    if config["lists"][request["list"]].get("gate_dies_after") == label:
+        os._exit(0)
 
 
 def worker_result(store, worker):
@@ -425,6 +477,9 @@ def worker_result(store, worker):
     artifacts = value["artifacts"]
     if not artifacts:
         raise RetryWorker("NO_RESULT")
+    if (len(artifacts) == 1 and isinstance(artifacts[0], dict) and
+            artifacts[0].get("name") == "quit"):
+        raise LostWorker("WORKER_QUIT")
     if (len(artifacts) != 1 or not isinstance(artifacts[0], dict) or
             artifacts[0].get("name") != "result"):
         raise LostWorker("BAD_RESULT_ARTIFACTS")
@@ -585,18 +640,23 @@ def handle(store, request, config, worker=None, stop_present=False):
                                     "stage": request["stage"], "files": request["files"], "nonce": nonce})
     store.commit(answer_event, start)
     worker = dict(request, nonce=nonce, started=time.monotonic())
+    dispatch_values = {"launch": request["launch"], "list": request["list"], "job": request["job"],
+                       "attempt": request["attempt"], "stage": request["stage"], "nonce": nonce,
+                       "files": json.dumps(request["files"], separators=(",", ":"))}
     try:
-        run_id = dispatch({"launch": request["launch"], "list": request["list"], "job": request["job"],
-                           "attempt": request["attempt"], "stage": request["stage"], "nonce": nonce,
-                           "files": json.dumps(request["files"], separators=(",", ":"))})
+        run_id = practice_lose_reply(config, request, label, dispatch_values)
     except Exception as error:
+        reason = str(error)
+        if reason not in ("DISPATCH_REFUSED", "NOT_KNOWN_WHETHER_IT_RAN"):
+            reason = "NOT_KNOWN_WHETHER_IT_RAN"
         store.commit(store._event("RESULT", {"job": request["job"], "attempt": request["attempt"],
                                                "stage": request["stage"], "outcome": "LOST",
-                                               "reason": "DISPATCH_FAILED", "files": request["files"],
+                                               "reason": reason, "files": request["files"],
                                                "run_id": None}))
         return None, True
     worker["run_id"] = run_id
     store.commit(store._event("RUN", {"nonce": nonce, "run_id": run_id}))
+    practice_gate_death(config, request, label)
     return worker, True
 
 
@@ -628,7 +688,14 @@ def main():
     last_record_mono = time.monotonic()
     gate_started = time.monotonic()
     request_failure_since = None
+    beat_seconds = float(os.environ.get("BEAT_SECONDS", "60"))
+    next_beat = time.monotonic()
     while store.results["ended"] is None:
+        if time.monotonic() >= next_beat:
+            if store.beat():
+                next_beat = time.monotonic() + beat_seconds
+            else:
+                next_beat = time.monotonic() + min(5, beat_seconds)
         if time.monotonic() - gate_started >= float(os.environ.get("GATE_LIMIT_SECONDS", "4500")):
             store.commit(store._event("END", {"why": "TIME_LIMIT"}))
             break

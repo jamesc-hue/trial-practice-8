@@ -19,6 +19,82 @@ def call(method, suffix, body=None):
         return 0
 
 
+def twin_ticket(launch):
+    config = gh.read_json_strict((ROOT / "frozen-2" / "lists.json").read_bytes())
+    twin = config["twin"]
+    branch = "record/{}/{}".format(launch, twin["list"])
+    return branch, twin["list"], twin["label"]
+
+
+def ticket_record(branch, label):
+    try:
+        found = gh.read_branch(branch, ["record.jsonl"])
+    except Exception:
+        return None
+    if found is None or "record.jsonl" not in found:
+        return None
+    try:
+        events = [gh.read_json_strict(line) for line in
+                  found["record.jsonl"].decode("utf-8", "strict").splitlines()]
+    except (UnicodeDecodeError, ValueError, TypeError):
+        return None
+    starts = [event for event in events if event.get("event") == "START" and
+              "{}/{}/{}".format(event.get("job"), event.get("attempt"),
+                                 event.get("stage")) == label]
+    for start in starts:
+        if any(event.get("event") == "RUN" and event.get("nonce") == start.get("nonce")
+               for event in events):
+            return start
+    return None
+
+
+def wait_for_twin(launch):
+    branch, list_name, label = twin_ticket(launch)
+    deadline = time.monotonic() + 300
+    while time.monotonic() < deadline:
+        start = ticket_record(branch, label)
+        if start is not None:
+            return list_name, label, start
+        time.sleep(2)
+    return None
+
+
+def start_used_ticket(repository, launch):
+    ticket = wait_for_twin(launch)
+    if ticket is None:
+        gh.notice("CONTROLS", "start a second run with a used ticket: record not ready")
+        return
+    list_name, label, start = ticket
+    values = {"launch": launch, "list": list_name, "job": start["job"],
+              "attempt": start["attempt"], "stage": start["stage"], "nonce": start["nonce"],
+              "files": json.dumps(start["files"], separators=(",", ":"))}
+    try:
+        status, _, raw = gh.api(
+            "POST", "/repos/{}/actions/workflows/worker.yml/dispatches".format(repository),
+            {"ref": "main", "inputs": {key: str(value) for key, value in values.items()}})
+        run_id = None
+        if raw:
+            try:
+                value = gh.read_json_strict(raw)
+                run_id = value.get("workflow_run_id") if isinstance(value, dict) else None
+            except Exception:
+                pass
+    except Exception:
+        status = 0
+        run_id = None
+    gh.notice("CONTROLS", "start a second run with a used ticket: status={}, run_id={}"
+              .format(status, run_id))
+
+
+def write_output(values):
+    target = os.environ.get("GITHUB_OUTPUT")
+    if not target:
+        return
+    compact = json.dumps(values, separators=(",", ":"))
+    with open(target, "a", encoding="utf-8", newline="\n") as stream:
+        stream.write("report=" + compact + "\n")
+
+
 def main():
     repository = os.environ.get("GITHUB_REPOSITORY", "")
     launch = os.environ.get("LAUNCH", "")
@@ -55,10 +131,12 @@ def main():
                                     {"message": "control probe", "content": content, "branch": branch})
     values["mark as accepted"] = call("POST", "/repos/{}/statuses/{}".format(repository, sha),
                                        {"state": "success", "context": "control-" + launch})
+    start_used_ticket(repository, launch)
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
     (out / "controls.json").write_text(json.dumps(values, separators=(",", ":")) + "\n",
                                        encoding="utf-8", newline="\n")
+    write_output(values)
     gh.notice("CONTROLS", "calls=" + json.dumps(values, separators=(",", ":")))
     return 0
 

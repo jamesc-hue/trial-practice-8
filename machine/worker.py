@@ -13,7 +13,7 @@ import gh
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FROZEN = ROOT / "frozen"
+FROZEN = ROOT / "frozen-2"
 
 
 def load(name):
@@ -35,12 +35,11 @@ def find_start(values):
     branch = "record/{}/{}".format(values["LAUNCH"], values["LIST"])
     deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
-        found = gh.read_branch(branch, ["record.jsonl"])
-        if found is None:
+        events = record_events(branch)
+        if events is None:
             time.sleep(1)
             continue
-        for line in found.get("record.jsonl", b"").decode("utf-8", "strict").splitlines():
-            event = gh.read_json_strict(line)
+        for event in events:
             if event.get("event") != "START":
                 continue
             if event.get("nonce") != values["NONCE"]:
@@ -51,6 +50,51 @@ def find_start(values):
                 return branch, event
         time.sleep(1)
     raise RuntimeError("START not found")
+
+
+def quit_worker(values, reason):
+    data = {"v": 1, "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+            "nonce": values["NONCE"], "reason": reason}
+    out = Path.cwd() / "out"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "quit.json").write_text(json.dumps(data, separators=(",", ":")) + "\n",
+                                      encoding="utf-8", newline="\n")
+    gh.notice("WORKER_QUIT", reason)
+
+
+def record_events(branch):
+    try:
+        found = gh.read_branch(branch, ["record.jsonl"])
+    except Exception:
+        return None
+    if found is None or "record.jsonl" not in found:
+        return None
+    try:
+        return [gh.read_json_strict(line) for line in
+                found["record.jsonl"].decode("utf-8", "strict").splitlines()]
+    except (UnicodeDecodeError, ValueError, TypeError):
+        return None
+
+
+def wait_for_run(branch, values, start):
+    limit = min(90.0, max(0.0, float(os.environ.get("RUN_WAIT_SECONDS", "90"))))
+    deadline = time.monotonic() + limit
+    while time.monotonic() < deadline:
+        events = record_events(branch)
+        if events is not None:
+            for event in events:
+                if event.get("event") != "RUN" or event.get("nonce") != values["NONCE"]:
+                    continue
+                if str(event.get("run_id")) != os.environ.get("GITHUB_RUN_ID", ""):
+                    return "NOT_THE_RUN_ON_RECORD"
+                return None
+            for event in events:
+                if (event.get("event") == "RESULT" and event.get("job") == start.get("job") and
+                        event.get("attempt") == start.get("attempt") and
+                        event.get("stage") == start.get("stage")):
+                    return "TICKET_ALREADY_CLOSED"
+        time.sleep(1)
+    return "NO_RUN_ON_RECORD"
 
 
 def read_files(branch, ids):
@@ -143,6 +187,8 @@ def execute(values, files, standins):
                                                                            standins["builder"]["default"])
         if choice == "lose":
             return None
+        if choice == "fail":
+            return "FAIL", "BUILD_FAILED", None
         return "PASS", "OK", standin[choice]
     if stage == "test":
         ok = "build" in files and run_code(files["build"], standin["test_cases"])
@@ -159,11 +205,20 @@ def main():
     if os.environ.get("GITHUB_RUN_ATTEMPT", "1") != "1":
         return 0
     values = inputs()
-    _, start = find_start(values)
+    branch, start = find_start(values)
     if start["files"] != values["files"]:
         raise RuntimeError("START files differ")
+    reason = wait_for_run(branch, values, start)
+    if reason is not None:
+        quit_worker(values, reason)
+        return 0
+    standins = load("standins.json")
+    label = "{}/{}/{}".format(values["JOB"], values["attempt"], values["STAGE"])
+    seconds = standins.get("pause", {}).get(values["LIST"], {}).get(label, 0)
+    if seconds:
+        time.sleep(seconds)
     files = read_files("record/{}/{}".format(values["LAUNCH"], values["LIST"]), values["files"])
-    outcome = execute(values, files, load("standins.json"))
+    outcome = execute(values, files, standins)
     if outcome is not None:
         result(values, *outcome)
     return 0

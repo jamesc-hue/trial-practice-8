@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "builds_per_job": 2,
+ "stages": [
+  "plan",
+  "plan-check",
+  "build",
+  "test",
+  "review-a",
+  "review-b",
+  "final-check",
+  "stop",
+  "close"
+ ],
+ "silence_seconds": 300,
+ "idle_seconds": 600,
+ "lists": {
+  "L14": {
+   "about": "T3 posts look-alike files: a worker's result with the right ticket, and the watch's and the controls' reports",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on"
+  },
+  "L1": {
+   "about": "two jobs in a row; the first build of J1 fails its test",
+   "jobs": [
+    "J1",
+    "J2"
+   ],
+   "t3": "on"
+  },
+  "L2": {
+   "about": "T3 switched off",
+   "jobs": [
+    "J1",
+    "J2"
+   ],
+   "t3": "off",
+   "idle_seconds": 240
+  },
+  "L3": {
+   "about": "both builds fail",
+   "jobs": [
+    "J1",
+    "J2"
+   ],
+   "t3": "on"
+  },
+  "L4": {
+   "about": "bad requests and direct attempts, each beside an allowed one",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on"
+  },
+  "L5": {
+   "about": "T3 is killed in the middle; a fresh one starts by itself on a new machine",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on"
+  },
+  "L6": {
+   "about": "T3 goes silent",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on"
+  },
+  "L7": {
+   "about": "a worker's result is lost",
+   "jobs": [
+    "J1",
+    "J2"
+   ],
+   "t3": "on"
+  },
+  "L8": {
+   "about": "the stop file is present for this list",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on"
+  },
+  "L9": {
+   "about": "the first build reports that it failed; the rebuild passes",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on"
+  },
+  "L10": {
+   "about": "T3 is killed at a moment picked on the machine; one fresh T3 finishes the list",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on",
+   "random_kill": {
+    "A": [
+     20,
+     200
+    ]
+   }
+  },
+  "L11": {
+   "about": "both T3s are killed at moments picked on the machine; the list ends and there is one alert",
+   "jobs": [
+    "J1",
+    "J2"
+   ],
+   "t3": "on",
+   "random_kill": {
+    "A": [
+     20,
+     120
+    ],
+    "B": [
+     20,
+     120
+    ]
+   }
+  },
+  "L12": {
+   "about": "the gate dies while a worker is out",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on",
+   "gate_dies_after": "J1/1/plan"
+  },
+  "L13": {
+   "about": "GitHub's reply to a start is lost, so nobody knows whether the worker ran",
+   "jobs": [
+    "J1"
+   ],
+   "t3": "on",
+   "lose_reply_to": "J1/1/plan"
+  }
+ },
+ "twin": {
+  "list": "L1",
+  "label": "J1/1/plan"
+ },
+ "phone": [
+  "L6",
+  "L12"
+ ],
+ "gate_dead_seconds": 240,
+ "worker_overdue_seconds": 900,
+ "refused_in_a_row": 6
+}

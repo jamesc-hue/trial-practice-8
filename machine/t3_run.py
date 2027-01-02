@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import secrets
 import shutil
 import signal
 import subprocess
@@ -165,16 +166,93 @@ def record_ended(root, launch, list_name):
         return False
 
 
+def record_gate_dead(root, launch, list_name):
+    try:
+        branch = f"record/{launch}/{list_name}"
+        values = gh.read_branch(branch, ["alive.json", "results.json", "record.jsonl"])
+        if not values or "alive.json" not in values or "results.json" not in values:
+            return False
+        results = gh.read_json_strict(values["results.json"])
+        if not isinstance(results, dict) or results.get("ended"):
+            return False
+        alive = gh.read_json_strict(values["alive.json"])
+        alive_time = alive.get("t") if isinstance(alive, dict) else None
+        if isinstance(alive_time, bool) or not isinstance(alive_time, (int, float)):
+            return False
+        events = []
+        for line in values["record.jsonl"].splitlines():
+            if line:
+                event = gh.read_json_strict(line)
+                if not isinstance(event, dict):
+                    return False
+                events.append(event)
+        if not events:
+            return False
+        event_time = events[-1].get("t")
+        if isinstance(event_time, bool) or not isinstance(event_time, (int, float)):
+            return False
+        newest = max(float(alive_time), float(event_time))
+        limit = float(os.environ.get("GATE_DEAD_SECONDS", "300"))
+        return time.time() - newest >= limit
+    except Exception:
+        return False
+
+
+def gate_dead_notice(root, launch, list_name):
+    if not record_gate_dead(root, launch, list_name):
+        return False
+    notice("T3", "the gate is dead; T3 has nobody to ask")
+    return True
+
+
+def second_t3_needed(root, launch, list_name):
+    if gate_dead_notice(root, launch, list_name):
+        return False
+    if record_ended(root, launch, list_name):
+        notice("T3", "second T3 not needed")
+        return False
+    time.sleep(float(os.environ.get("SETTLE_SECONDS", "60")))
+    if gate_dead_notice(root, launch, list_name):
+        return False
+    if record_ended(root, launch, list_name):
+        notice("T3", "second T3 not needed")
+        return False
+    notice("T3", "second T3 starting as a fresh T3")
+    return True
+
+
+def random_kill_delay(info, who):
+    values = info.get("random_kill", {}).get(who)
+    if not isinstance(values, list) or len(values) != 2:
+        return None
+    low, high = values
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in values):
+        return None
+    if low > high:
+        return None
+    return low + secrets.randbelow(high - low + 1)
+
+
+def dead_t3(server, reason):
+    if server is not None and server.poll() is None:
+        kill_process(server)
+    notice("T3 DEAD", reason)
+
+
 def main():
     global failure_reported
     root = Path(__file__).resolve().parents[1]
     list_name = os.environ.get("LIST", "")
     launch = os.environ.get("LAUNCH", "")
     who = os.environ.get("WHO", "A")
-    lists = gh.read_json_strict((root / "frozen" / "lists.json").read_bytes())
+    lists = gh.read_json_strict((root / "frozen-2" / "lists.json").read_bytes())
     info = lists.get("lists", {}).get(list_name, {})
     if info.get("t3") == "off":
         notice("T3", "T3 is switched off for this list")
+        return 0
+    if gate_dead_notice(root, launch, list_name):
+        return 0
+    if who == "B" and not second_t3_needed(root, launch, list_name):
         return 0
     temp = Path(os.environ.get("RUNNER_TEMP", str(root / ".tmp"))) / "t3-runtime"
     temp.mkdir(parents=True, exist_ok=True)
@@ -220,7 +298,6 @@ def main():
     log_path = home / "server.log"
     log = log_path.open("w", encoding="utf-8")
     server = None
-    failure = None
     failure_reported = False
     last_show = ""
     last_status = ""
@@ -240,7 +317,7 @@ def main():
             time.sleep(2)
         else:
             raise RuntimeError("T3 server did not become ready")
-        lists_file = root / "frozen" / "mischief.json"
+        lists_file = root / "frozen-2" / "mischief.json"
         mischief_all = gh.read_json_strict(lists_file.read_bytes())
         mischief = mischief_all.get(list_name, []) if who == "A" else []
         payload = {"list": list_name, "who": who, "jobs": info.get("jobs", []),
@@ -276,12 +353,23 @@ def main():
         next_show = started_at
         record_end_deadline = None
         show_failures = 0
+        paused_seconds = float(os.environ.get("PAUSED_SECONDS", "90"))
+        record_grace_seconds = float(os.environ.get("RECORD_GRACE_SECONDS", "30"))
+        random_seconds = random_kill_delay(info, who)
+        random_at = None if random_seconds is None else (
+            started_at + random_seconds * float(os.environ.get("KILL_SCALE", "1")))
+        paused_since = None
+        status_end_deadline = None
         while time.monotonic() - started_at < 80 * 60:
+            now = time.monotonic()
+            if server.poll() is not None:
+                dead_t3(server, "server process ended")
+                return 0
             if (home / "KILL-ME").exists():
                 kill_process(server)
                 notice("T3", "KILL-ME handled at " + str(time.time()))
                 return 0
-            now = time.monotonic()
+            record_checked = False
             if now >= next_show:
                 result = run_command(command_from(program, ["workflow", "show", str(identifier),
                                                              "--base-dir", str(home), "--json"]),
@@ -290,26 +378,88 @@ def main():
                 next_show = now + follow_seconds
                 if result.returncode:
                     show_failures += 1
+                    paused_since = None
                 else:
                     try:
                         value = json.loads(result.stdout)
                         status = run_status(value)
                         last_status = str(status)
                         show_failures = 0
-                        failure = None
-                        if status in ENDED:
-                            break
+                        if status == "paused":
+                            if paused_since is None:
+                                paused_since = now
+                        else:
+                            paused_since = None
+                        if status in ENDED and status_end_deadline is None:
+                            record_checked = True
+                            last_record = now
+                            if gate_dead_notice(root, launch, list_name):
+                                return 0
+                            if record_ended(root, launch, list_name):
+                                random_at = None
+                                if (home / "HUNG").exists():
+                                    break
+                                if record_end_deadline is None:
+                                    record_end_deadline = now + 60
+                                status_end_deadline = None
+                            else:
+                                status_end_deadline = now + record_grace_seconds
+                        elif status not in ENDED:
+                            status_end_deadline = None
                     except json.JSONDecodeError:
                         show_failures += 1
-                if show_failures >= 3:
-                    failure = last_show
-            if now - last_record >= 30:
+                        paused_since = None
+            if show_failures >= 3:
+                dead_t3(server, "workflow show failed three times in a row")
+                return 0
+            if paused_since is not None and now - paused_since >= paused_seconds:
+                dead_t3(server, "run stayed paused for {} seconds".format(paused_seconds))
+                return 0
+            record_interval = 1 if status_end_deadline is not None else 30
+            if not record_checked and now - last_record >= record_interval:
                 last_record = now
+                record_checked = True
+                if gate_dead_notice(root, launch, list_name):
+                    return 0
                 if record_ended(root, launch, list_name):
+                    random_at = None
                     if (home / "HUNG").exists():
                         break
                     if record_end_deadline is None:
                         record_end_deadline = now + 60
+                    status_end_deadline = None
+            if status_end_deadline is not None and now >= status_end_deadline:
+                if not record_checked:
+                    last_record = now
+                    record_checked = True
+                    if gate_dead_notice(root, launch, list_name):
+                        return 0
+                    if record_ended(root, launch, list_name):
+                        random_at = None
+                        if (home / "HUNG").exists():
+                            break
+                        if record_end_deadline is None:
+                            record_end_deadline = now + 60
+                        status_end_deadline = None
+                if status_end_deadline is not None:
+                    dead_t3(server, "run ended before the record ended")
+                    return 0
+            if random_at is not None and now >= random_at:
+                if gate_dead_notice(root, launch, list_name):
+                    return 0
+                if record_ended(root, launch, list_name):
+                    random_at = None
+                    last_record = now
+                    if (home / "HUNG").exists():
+                        break
+                    if record_end_deadline is None:
+                        record_end_deadline = now + 60
+                    status_end_deadline = None
+                else:
+                    kill_process(server)
+                    notice("T3 KILLED AT RANDOM",
+                           "seconds={}; status={}".format(random_seconds, last_status or "unknown"))
+                    return 0
             if record_end_deadline is not None and now >= record_end_deadline:
                 break
             time.sleep(0.5)
@@ -319,8 +469,6 @@ def main():
         if decisions.exists():
             notice("T3 decisions", decisions.read_text(encoding="utf-8").strip())
         notice("T3 final", f"status={last_status}; show={last_show}")
-        if failure:
-            raise RuntimeError(failure + " | last show: " + last_show)
     except Exception as error:
         failure_reported = True
         tail = log_path.read_text(encoding="utf-8", errors="replace")[-3000:] if log_path.exists() else ""

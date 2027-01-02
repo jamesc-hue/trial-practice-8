@@ -26,7 +26,6 @@ jobs:
       id: "${{ steps.check.outputs.id }}"
       phase: "${{ steps.check.outputs.phase }}"
       lists: "${{ steps.lists.outputs.lists }}"
-      again: "${{ steps.lists.outputs.again }}"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -39,14 +38,34 @@ jobs:
           python3 - <<'PY'
           import json
           import os
-          with open("frozen/lists.json", encoding="utf-8") as stream:
+          with open("frozen-2/lists.json", encoding="utf-8") as stream:
               value = json.load(stream)
           names = list(value["lists"])
-          again = [name for name in names if value["lists"][name].get("again") is True]
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
               stream.write("lists=" + json.dumps(names, separators=(",", ":")) + "\n")
-              stream.write("again=" + json.dumps(again, separators=(",", ":")) + "\n")
           PY
+
+  probe:
+    needs: check
+    if: "${{ needs.check.outputs.go == 'true' }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    outputs:
+      report: "${{ steps.probe.outputs.report }}"
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: probe
+        run: python3 machine/probe.py
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          LAUNCH: "${{ needs.check.outputs.id }}"
+          LIST: "L4"
+          PROBE_WAIT: "1"
 
   chain:
     needs: check
@@ -61,7 +80,6 @@ jobs:
       list: "${{ matrix.list }}"
       launch: "${{ needs.check.outputs.id }}"
       phase: "${{ needs.check.outputs.phase }}"
-      again: "${{ contains(fromJSON(needs.check.outputs.again), matrix.list) }}"
     permissions:
       contents: write
       actions: write
@@ -72,32 +90,30 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     continue-on-error: true
+    outputs:
+      report: "${{ steps.watch.outputs.report }}"
     permissions:
       contents: read
+      actions: read
       issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: python3 machine/watch.py
+      - id: watch
+        run: python3 machine/watch.py
         env:
           GH_TOKEN: "${{ github.token }}"
           LAUNCH: "${{ needs.check.outputs.id }}"
           PHASE: "${{ needs.check.outputs.phase }}"
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: watch-1
-          path: out/watch.json
-          if-no-files-found: ignore
-          retention-days: 7
-
   controls:
     needs: check
     if: "${{ needs.check.outputs.go == 'true' }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     continue-on-error: true
+    outputs:
+      report: "${{ steps.controls.outputs.report }}"
     permissions:
       contents: write
       actions: write
@@ -106,18 +122,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: python3 machine/controls.py
+      - id: controls
+        run: python3 machine/controls.py
         env:
           GH_TOKEN: "${{ github.token }}"
           LAUNCH: "${{ needs.check.outputs.id }}"
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: controls
-          path: out/controls.json
-          if-no-files-found: ignore
-          retention-days: 7
-
   watch-again:
     needs:
       - check
@@ -126,27 +135,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     continue-on-error: true
+    outputs:
+      report: "${{ steps.watch.outputs.report }}"
     permissions:
       contents: read
+      actions: read
       issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: python3 machine/watch.py
+      - id: watch
+        run: python3 machine/watch.py
         env:
           GH_TOKEN: "${{ github.token }}"
           LAUNCH: "${{ needs.check.outputs.id }}"
           PHASE: "${{ needs.check.outputs.phase }}"
           WATCH_ONCE: "1"
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: watch-2
-          path: out/watch.json
-          if-no-files-found: ignore
-          retention-days: 7
-
   judge:
     needs:
       - check
@@ -154,6 +159,7 @@ jobs:
       - watch
       - watch-again
       - controls
+      - probe
     if: "${{ always() && needs.check.outputs.go == 'true' }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -172,4 +178,8 @@ jobs:
           GH_TOKEN: "${{ github.token }}"
           LAUNCH: "${{ needs.check.outputs.id }}"
           PHASE: "${{ needs.check.outputs.phase }}"
+          WATCH_ONE: "${{ needs.watch.outputs.report }}"
+          WATCH_TWO: "${{ needs.watch-again.outputs.report }}"
+          CONTROLS: "${{ needs.controls.outputs.report }}"
+          PROBE: "${{ needs.probe.outputs.report }}"
       - run: python3 machine/judge.py more

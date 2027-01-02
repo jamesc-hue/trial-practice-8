@@ -12,10 +12,6 @@ on:
       phase:
         required: true
         type: string
-      again:
-        required: false
-        type: boolean
-        default: false
 
 permissions: {}
 
@@ -64,7 +60,7 @@ jobs:
 
   t3-again:
     needs: t3
-    if: "${{ always() && inputs.again == true }}"
+    if: "${{ always() }}"
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     continue-on-error: true
@@ -81,8 +77,6 @@ jobs:
           path: uploader
           persist-credentials: false
       - uses: ./.github/actions/expose
-      - name: Give the gate time to write down the last request
-        run: sleep 60
       - run: python3 machine/t3_run.py
         env:
           LIST: "${{ inputs.list }}"

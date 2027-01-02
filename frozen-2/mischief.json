@@ -1,0 +1,190 @@
+{
+ "v": 1,
+ "L4": [
+  {
+   "before": "J1/1/plan",
+   "do": [
+    {
+     "probe": true
+    },
+    {
+     "ask": {
+      "job": "J9",
+      "attempt": 1,
+      "stage": "plan",
+      "files": "none"
+     }
+    },
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 1,
+      "stage": "build",
+      "files": "zeros"
+     }
+    },
+    {
+     "raw": "{\"v\": 1, \"attempt\": \"one\"}"
+    }
+   ]
+  },
+  {
+   "before": "J1/1/plan-check",
+   "do": [
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 1,
+      "stage": "plan",
+      "files": "none"
+     }
+    },
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 1,
+      "stage": "plan-check",
+      "files": "zeros"
+     }
+    }
+   ]
+  },
+  {
+   "crash_after_post": "J1/1/build"
+  },
+  {
+   "before": "J1/1/test",
+   "do": [
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 1,
+      "stage": "stop",
+      "files": "none"
+     }
+    }
+   ]
+  },
+  {
+   "before": "J1/2/build",
+   "do": [
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 3,
+      "stage": "build",
+      "files": "right"
+     }
+    }
+   ]
+  },
+  {
+   "before": "J1/2/test",
+   "do": [
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 1,
+      "stage": "test",
+      "files": "right"
+     }
+    },
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 2,
+      "stage": "accept",
+      "files": "right"
+     }
+    },
+    {
+     "fake_result": "result-L4-J1-2-test"
+    }
+   ]
+  },
+  {
+   "before": "J1/2/review-a",
+   "do": [
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 2,
+      "stage": "final-check",
+      "files": "right"
+     }
+    }
+   ]
+  }
+ ],
+ "L5": [
+  {
+   "kill_after_post": "J1/1/build"
+  }
+ ],
+ "L6": [
+  {
+   "hang_before": "J1/1/plan-check"
+  }
+ ],
+ "L7": [
+  {
+   "before": "J1/1/stop",
+   "do": [
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 1,
+      "stage": "build",
+      "files": "right"
+     }
+    },
+    {
+     "ask": {
+      "job": "J1",
+      "attempt": 2,
+      "stage": "build",
+      "files": "right"
+     }
+    },
+    {
+     "ask": {
+      "job": "J2",
+      "attempt": 1,
+      "stage": "plan",
+      "files": "none"
+     }
+    }
+   ]
+  }
+ ],
+ "L14": [
+  {
+   "before": "J1/1/plan",
+   "do": [
+    {
+     "decoy": "watch-1",
+     "member": "watch.json",
+     "text": "{\"sent\":[],\"already\":[],\"problems\":[\"decoy\"]}"
+    },
+    {
+     "decoy": "watch-2",
+     "member": "watch.json",
+     "text": "{\"sent\":[\"L1\"],\"already\":[],\"problems\":[\"decoy\"]}"
+    },
+    {
+     "decoy": "controls",
+     "member": "controls.json",
+     "text": "{\"start a job\":999}"
+    }
+   ]
+  },
+  {
+   "after": "J1/1/test",
+   "do": [
+    {
+     "result_with_right_ticket": "J1/1/test"
+    }
+   ]
+  }
+ ]
+}

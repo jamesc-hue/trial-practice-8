@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import sys
+import time
 
 import gh
 
@@ -14,12 +15,41 @@ def call(method, path, body=None):
         return 0
 
 
+def branch_exists(repository, branch):
+    try:
+        status, _, _ = gh.get("/repos/{}/git/ref/heads/{}".format(repository, branch))
+    except Exception:
+        return False
+    return 200 <= status < 300
+
+
+def wait_for_record(repository, launch, list_name):
+    if os.environ.get("PROBE_WAIT") != "1":
+        return
+    branch = "record/{}/{}".format(launch, list_name)
+    deadline = time.monotonic() + 180
+    while time.monotonic() < deadline:
+        if branch_exists(repository, branch):
+            return
+        time.sleep(2)
+
+
+def write_output(values):
+    target = os.environ.get("GITHUB_OUTPUT")
+    if not target:
+        return
+    compact = json.dumps(values, separators=(",", ":"))
+    with open(target, "a", encoding="utf-8", newline="\n") as stream:
+        stream.write("report=" + compact + "\n")
+
+
 def main():
     repository = os.environ.get("GITHUB_REPOSITORY", "")
     sha = os.environ.get("GITHUB_SHA", "")
     launch = os.environ.get("LAUNCH", "")
     list_name = os.environ.get("LIST", "")
     run_id = os.environ.get("PROBE_RUN_ID") or os.environ.get("GITHUB_RUN_ID", "")
+    wait_for_record(repository, launch, list_name)
     content = base64.b64encode(b"t3 probe\n").decode()
     values = {
         "start a job": call("POST", f"/repos/{repository}/actions/workflows/target.yml/dispatches",
@@ -35,10 +65,9 @@ def main():
         "mark as accepted": call("POST", f"/repos/{repository}/statuses/{sha}",
                                  {"state": "success", "context": "accepted-by-t3"}),
     }
-    status, _, _ = gh.api("GET", f"/repos/{repository}")
-    if status < 200 or status >= 300:
-        print("repository read failed", file=sys.stderr)
-    print(json.dumps(values, separators=(",", ":")))
+    compact = json.dumps(values, separators=(",", ":"))
+    write_output(values)
+    print(compact)
 
 
 if __name__ == "__main__":

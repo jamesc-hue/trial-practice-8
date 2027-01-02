@@ -1,0 +1,88 @@
+{
+  "v": 1,
+  "first": {
+    "stage": "plan",
+    "why": "FIRST_STEP",
+    "why_later_job": "ACCEPTED_SO_NEXT_JOB"
+  },
+  "lost": {
+    "to": "stop",
+    "why": "RESULT_LOST_SO_STOP"
+  },
+  "builds_used": {
+    "to": "stop",
+    "why": "BUILDS_USED_SO_STOP"
+  },
+  "all_accepted": {
+    "stage": "close",
+    "why": "ALL_ACCEPTED_SO_CLOSE"
+  },
+  "after": {
+    "plan": {
+      "PASS": {
+        "to": "plan-check",
+        "why": "CHECK_PLAN"
+      },
+      "FAIL": {
+        "to": "stop",
+        "why": "PLAN_FAILED_SO_STOP"
+      }
+    },
+    "plan-check": {
+      "PASS": {
+        "to": "build",
+        "why": "BUILD_AFTER_CHECK"
+      },
+      "FAIL": {
+        "to": "stop",
+        "why": "PLAN_CHECK_FAILED_SO_STOP"
+      }
+    },
+    "build": {
+      "PASS": {
+        "to": "test",
+        "why": "TEST_BUILD"
+      },
+      "FAIL": {
+        "to": "rebuild",
+        "why": "BUILD_FAILED_SO_REBUILD"
+      }
+    },
+    "test": {
+      "PASS": {
+        "to": "review-a",
+        "why": "REVIEW_A"
+      },
+      "FAIL": {
+        "to": "rebuild",
+        "why": "TEST_FAILED_SO_REBUILD"
+      }
+    },
+    "review-a": {
+      "PASS": {
+        "to": "review-b",
+        "why": "REVIEW_B"
+      },
+      "FAIL": {
+        "to": "rebuild",
+        "why": "REVIEW_FAILED_SO_REBUILD"
+      }
+    },
+    "review-b": {
+      "PASS": {
+        "to": "final-check",
+        "why": "FINAL_CHECK"
+      },
+      "FAIL": {
+        "to": "rebuild",
+        "why": "REVIEW_FAILED_SO_REBUILD"
+      }
+    },
+    "final-check": {
+      "FAIL": {
+        "to": "rebuild",
+        "why": "CHECK_REFUSED_SO_REBUILD"
+      }
+    }
+  }
+}

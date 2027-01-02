@@ -92,6 +92,25 @@ async function readResults() {
   }
 }
 
+async function readRecord() {
+  const value = await config();
+  const repo = await reader(value);
+  const ref = `refs/heads/${value.branch}`;
+  await run("git", ["fetch", "--depth", "1", value.remote, ref], {
+    cwd: repo.folder,
+    env: repo.env,
+  });
+  const shown = await run("git", ["show", "FETCH_HEAD:record.jsonl"], {
+    cwd: repo.folder,
+    env: repo.env,
+  });
+  return shown.stdout;
+}
+
+function recordEvents(text) {
+  return text.split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+}
+
 function running(results) {
   if (!results || results.ended) return false;
   return Object.values(results.jobs ?? {}).some((job) =>
@@ -180,6 +199,10 @@ export async function postRaw(text) {
   return name;
 }
 
+export async function postDecoy(name, member, text) {
+  return postFiles(name, { [member]: text });
+}
+
 export async function fakeResult(name) {
   const value = await config();
   const result = {
@@ -195,6 +218,27 @@ export async function fakeResult(name) {
     output: null,
   };
   return postFiles(name, { "result.json": JSON.stringify(result) });
+}
+
+export async function resultWithRightTicket(label) {
+  const value = await config();
+  const events = recordEvents(await readRecord());
+  const start = [...events].reverse().find((item) => item.event === "START" &&
+    `${item.job}/${item.attempt}/${item.stage}` === label);
+  if (!start) throw new Error(`START not found for ${label}`);
+  const result = {
+    v: 1,
+    launch: value.launch,
+    list: value.list,
+    job: start.job,
+    attempt: start.attempt,
+    stage: start.stage,
+    nonce: start.nonce,
+    outcome: "PASS",
+    reason: "OK",
+    output: null,
+  };
+  return postFiles("result", { "result.json": JSON.stringify(result) });
 }
 
 export async function runProbe() {

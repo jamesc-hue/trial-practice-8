@@ -26,6 +26,95 @@ def launch_value():
     return value
 
 
+def verify_steps():
+    expected = gh.read_json_strict((PROJECT / "machine" / "steps.json").read_bytes())
+    text = (PROJECT / "t3" / "chain.ts").read_text(encoding="utf-8")
+    match = re.search(r"// STEPS BEGIN\s*const STEPS = (.*?);\s*// STEPS END", text,
+                      re.DOTALL)
+    if not match:
+        raise ValueError("chain steps table missing")
+    actual = json.loads(match.group(1))
+    if actual != expected:
+        raise ValueError("chain steps table differs")
+
+
+def permission_block(path, job_name):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    jobs_indent = None
+    job_start = None
+    job_indent = None
+    jobs_count = 0
+    for number, line in enumerate(lines):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if "\t" in line[:len(line) - len(line.lstrip())]:
+            return False
+        indent = len(line) - len(line.lstrip())
+        text = line.strip()
+        if indent == 0 and text == "jobs:":
+            if jobs_indent is not None:
+                return False
+            jobs_indent = indent
+            continue
+        if jobs_indent is None or indent != jobs_indent + 2 or not text.endswith(":"):
+            continue
+        name = text[:-1]
+        if name == job_name:
+            job_start = number
+            job_indent = indent
+            jobs_count += 1
+    if jobs_indent is None or job_start is None or jobs_count != 1:
+        return False
+    job_end = len(lines)
+    for number in range(job_start + 1, len(lines)):
+        line = lines[number]
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent <= job_indent:
+            job_end = number
+            break
+    permission_line = None
+    for number in range(job_start + 1, job_end):
+        line = lines[number]
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent == job_indent + 2 and line.strip() == "permissions:":
+            if permission_line is not None:
+                return False
+            permission_line = number
+    if permission_line is None:
+        return False
+    permission_end = job_end
+    for number in range(permission_line + 1, job_end):
+        line = lines[number]
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent <= job_indent + 2:
+            permission_end = number
+            break
+    entries = []
+    for number in range(permission_line + 1, permission_end):
+        line = lines[number]
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip())
+        if indent != job_indent + 4:
+            return False
+        entries.append(line.strip())
+    return entries == ["contents: read"]
+
+
+def verify_permissions():
+    list_path = PROJECT / ".github" / "workflows" / "list.yml"
+    launch_path = PROJECT / ".github" / "workflows" / "launch.yml"
+    checks = ((list_path, "t3"), (list_path, "t3-again"), (launch_path, "probe"))
+    if not all(permission_block(path, job) for path, job in checks):
+        raise ValueError("permissions are not exactly contents: read")
+
+
 def tracked_files():
     result = subprocess.run(["git", "ls-files", "-z"], cwd=PROJECT, capture_output=True, check=False)
     if result.returncode == 0:
@@ -110,6 +199,8 @@ def main():
             title = "START-UP ONLY, NOT A RESULT | launch check"
         if (PROJECT / "STOP").exists():
             raise ValueError("STOP exists")
+        verify_steps()
+        verify_permissions()
         values["fingerprint"] = verify_sums()
         if remote_branch_exists("record/{}/".format(launch["id"])):
             raise ValueError("record branch already exists")

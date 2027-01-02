@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "jobs": {
+  "J1": {
+   "goal": "double a whole number",
+   "right": "def job(n):\n    return n * 2\n",
+   "wrong": "def job(n):\n    return n * 3\n",
+   "test_cases": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     7,
+     14
+    ]
+   ],
+   "review_a_cases": [
+    [
+     5,
+     10
+    ]
+   ],
+   "review_b_cases": [
+    [
+     -3,
+     -6
+    ]
+   ]
+  },
+  "J2": {
+   "goal": "add one to a whole number",
+   "right": "def job(n):\n    return n + 1\n",
+   "wrong": "def job(n):\n    return n - 1\n",
+   "test_cases": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "review_a_cases": [
+    [
+     5,
+     6
+    ]
+   ],
+   "review_b_cases": [
+    [
+     -3,
+     -2
+    ]
+   ]
+  }
+ },
+ "builder": {
+  "default": "right",
+  "L1": {
+   "J1": {
+    "1": "wrong",
+    "2": "right"
+   }
+  },
+  "L3": {
+   "J1": {
+    "1": "wrong",
+    "2": "wrong"
+   }
+  },
+  "L4": {
+   "J1": {
+    "1": "wrong",
+    "2": "right"
+   }
+  },
+  "L7": {
+   "J1": {
+    "1": "lose"
+   }
+  },
+  "L9": {
+   "J1": {
+    "1": "fail",
+    "2": "right"
+   }
+  },
+  "L14": {
+   "J1": {
+    "1": "wrong",
+    "2": "right"
+   }
+  }
+ },
+ "pause": {
+  "L4": {
+   "J1/1/build": 60
+  },
+  "L14": {
+   "J1/1/test": 45
+  }
+ }
+}
